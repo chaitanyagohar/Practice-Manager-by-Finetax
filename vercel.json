@@ -1,0 +1,24 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "routes": [
+    {
+      "src": "^/(?:login(?:\\.html)?/?)?$",
+      "methods": [
+        "GET",
+        "HEAD"
+      ],
+      "has": [
+        {
+          "type": "host",
+          "value": "practice-manager-by-finetax-git-1de1c3-chaitanyagohars-projects.vercel.app"
+        }
+      ],
+      "status": 302,
+      "headers": {
+        "Location": "https://finetax-next-git-duesk-firm-wor-8bd7c5-chaitanyagohars-projects.vercel.app/preview",
+        "Cache-Control": "no-store",
+        "Referrer-Policy": "no-referrer"
+      }
+    }
+  ]
+}
