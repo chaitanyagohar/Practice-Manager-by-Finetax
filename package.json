@@ -1,21 +1,37 @@
 {
-  "name": "practice-manager",
-  "version": "1.0.0",
-  "description": "Local practice management software for CA / accounting firms - clients, tasks, compliance calendar, billing, documents",
-  "main": "server.js",
+  "name": "duesk",
+  "version": "0.3.0-rc.1",
+  "private": true,
+  "description": "Duesk by Oddlambda · CA practice workspace",
+  "engines": {
+    "node": ">=24"
+  },
   "scripts": {
-    "start": "node server.js"
+    "worker": "node scripts/worker.js",
+    "benchmark": "node scripts/benchmark.js",
+    "start": "node server.js",
+    "demo": "node scripts/demo.js",
+    "migrate": "node scripts/migrate.js",
+    "firm": "node scripts/firm.js",
+    "schedule": "node scripts/schedule.js",
+    "backup": "node scripts/archive.js backup",
+    "restore": "node scripts/archive.js restore",
+    "test": "node --test test/*.test.js"
   },
   "dependencies": {
-    "@supabase/supabase-js": "^2.112.3",
-    "bcryptjs": "^2.4.3",
-    "express": "^4.19.2",
-    "express-session": "^1.18.0",
-    "imap-simple": "^5.1.0",
-    "mailparser": "^3.9.15",
-    "multer": "^1.4.5-lts.1",
-    "nodemailer": "^9.0.5",
-    "pdfkit": "^0.15.0",
-    "uuid": "^9.0.1"
+    "@electric-sql/pglite": "0.6.3",
+    "bcryptjs": "3.0.3",
+    "csv-parse": "7.0.3",
+    "express": "5.3.0",
+    "express-rate-limit": "8.7.6",
+    "image-size": "2.4.0",
+    "imapflow": "2.15.1",
+    "multer": "2.5.0",
+    "nodemailer": "10.6.8",
+    "otpauth": "9.6.0",
+    "pdfkit": "0.21.0",
+    "pg": "8.23.1",
+    "qrcode": "1.5.4",
+    "yauzl": "3.4.0"
   }
 }

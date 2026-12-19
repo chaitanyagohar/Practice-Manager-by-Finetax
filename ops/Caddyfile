@@ -1,0 +1,12 @@
+{$DUESK_HOST} {
+    encode zstd gzip
+    request_body {
+        max_size 12MB
+    }
+    reverse_proxy web:3000 {
+        transport http {
+            dial_timeout 3s
+            response_header_timeout 65s
+        }
+    }
+}

@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Import & export · Duesk by Oddlambda</title>
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <link rel="icon" href="/icon-32.png" />
+    <link rel="stylesheet" href="/css/style.css" />
+    <link rel="stylesheet" href="/css/close.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside id="sidebar" class="sidebar"></aside>
+      <main class="main">
+        <div class="topbar">
+          <h1 id="pageTitle">Import & export</h1>
+          <div class="actions">
+            <a href="/history.html" class="btn">Move history & files</a
+            ><a href="/api/imports/export" class="btn secondary">Export clients & services</a>
+          </div>
+        </div>
+        <div class="content">
+          <div class="micro">Switch to Duesk</div>
+          <h2>Bring your client list.</h2>
+          <div class="step">
+            <h3>1. Match your spreadsheet</h3>
+            <p>
+              Choose an existing export or start with the template. Match your columns below. Each client
+              needs a stable externalId and name. Use one row for each monthly service. Repeat the same ID for
+              multiple services.
+            </p>
+            <p>
+              Use the exact usernames from Team for owner and reviewer. Start is YYYY-MM. Day is 1–31. Offset
+              0 means the same month and 1 means the following month. Billing is fee or retainer. Skip the
+              service columns to import just clients.
+            </p>
+            <div class="actions">
+              <a class="btn secondary" href="/api/imports/template">Download CSV template</a
+              ><a class="plain" href="/users.html">Check team usernames</a>
+            </div>
+          </div>
+          <div class="step">
+            <h3>2. Check your rows</h3>
+            <p>
+              Choose a UTF-8 CSV up to 1 MB and 500 rows. Preview sends it to this workspace for validation
+              and saves nothing. Resolve all flagged rows before applying. Existing clients are never
+              overwritten.
+            </p>
+            <input id="file" type="file" accept=".csv,text/csv" aria-label="CSV file" />
+            <div id="columns" hidden>
+              <p>Confirm the matches. Skipped columns are excluded. Client ID and name are required.</p>
+              <div id="maps"></div>
+            </div>
+            <button class="btn" id="preview" disabled>Preview import</button>
+          </div>
+          <div role="status" id="notice"></div>
+          <div class="step" hidden id="review">
+            <h3>3. Review and confirm</h3>
+            <p id="summary"></p>
+            <table>
+              <thead>
+                <tr>
+                  <th>Row</th>
+                  <th>Client ID</th>
+                  <th>Client</th>
+                  <th>Service</th>
+                  <th>Result</th>
+                </tr>
+              </thead>
+              <tbody id="items"></tbody>
+            </table>
+            <button id="commit" class="btn">Apply import</button>
+          </div>
+          <p class="muted">
+            Export covers client details and monthly service terms. Historical invoices, documents, passwords
+            and task histories are outside this CSV.
+          </p>
+        </div>
+      </main>
+    </div>
+    <script src="/js/common.js"></script>
+    <script src="/js/imports.js"></script>
+  </body>
+</html>

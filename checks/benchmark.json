@@ -1,0 +1,24 @@
+{
+  "before": {
+    "rows": 250,
+    "previewAndImportMs": 5977,
+    "concurrency": 6,
+    "successfulReads": 120,
+    "requestsPerSecond": 16.1,
+    "p50Ms": 261,
+    "p95Ms": 1019,
+    "p99Ms": 1289,
+    "peakRssMiB": 198
+  },
+  "after": {
+    "rows": 250,
+    "previewAndImportMs": 1162,
+    "concurrency": 6,
+    "successfulReads": 120,
+    "requestsPerSecond": 17.8,
+    "p50Ms": 257,
+    "p95Ms": 822,
+    "p99Ms": 1014,
+    "peakRssMiB": 223
+  }
+}

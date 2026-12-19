@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Client requests · Duesk by Oddlambda</title>
+    <link rel="icon" href="/icon-32.png" />
+    <link rel="stylesheet" href="/css/style.css" />
+    <link rel="stylesheet" href="/css/close.css" />
+    <link rel="stylesheet" href="/css/studio.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside id="sidebar" class="sidebar"></aside>
+      <main class="main">
+        <div class="topbar">
+          <h1 id="pageTitle">Client requests</h1>
+          <div class="actions">
+            <a class="btn secondary" href="/close.html">Month close</a
+            ><button class="btn" id="refresh">Refresh</button>
+          </div>
+        </div>
+        <div class="content studio">
+          <div id="status" role="status"></div>
+          <div class="eyebrow">
+            <span class="micro">Document collection</span>
+            <h2>Waiting on clients</h2>
+            <p>Share one private link per request. Review the file before marking it received.</p>
+          </div>
+          <div id="share" class="paper highlight" hidden>
+            <h3 id="linkTitle"></h3>
+            <p>
+              Keep this link private. Anyone holding it can submit one file within seven days. Creating a new
+              link replaces the old one.
+            </p>
+            <div class="line">
+              <input id="link" aria-label="Private upload link" readonly /><button class="btn" id="copy">
+                Copy link</button
+              ><a target="_blank" class="plain" rel="noreferrer" id="open">Open portal</a>
+            </div>
+          </div>
+          <div class="paper">
+            <div class="line">
+              <h3 id="count">Requests</h3>
+              <input type="search" placeholder="Find a client" id="filter" aria-label="Find a client" />
+            </div>
+            <div id="jobs"></div>
+          </div>
+          <section class="twins">
+            <form class="paper stack" id="consent">
+              <h3>Client permission</h3>
+              <p>
+                Send a request and at most one follow-up three days later. A received file stops reminders.
+              </p>
+              <label>Client<select required id="client"></select></label
+              ><label
+                >Contact by<select id="channel">
+                  <option value="off">Off</option>
+                  <option value="email">Email</option>
+                  <option value="whatsapp">WhatsApp</option>
+                </select></label
+              >
+              <div class="stack" hidden id="proof">
+                <label
+                  >Permission reference<input
+                    id="reference"
+                    maxlength="180"
+                    placeholder="e.g. Onboarding form, 12 Dec" /></label
+                ><label class="check"
+                  ><input id="granted" type="checkbox" />The client agreed to reminders on this
+                  channel.</label
+                >
+              </div>
+              <button class="btn">Save preference</button><output id="consentResult"></output>
+            </form>
+            <div class="paper stack">
+              <h3>Reminder queue</h3>
+              <p id="explain"></p>
+              <button class="btn secondary" id="run">Queue eligible requests</button
+              ><output id="runResult"></output>
+              <div id="queue"></div>
+            </div>
+          </section>
+        </div>
+      </main>
+    </div>
+    <script src="/js/common.js"></script>
+    <script src="/js/studio.js"></script>
+    <script src="/js/requests.js"></script>
+  </body>
+</html>

@@ -1,61 +1,40 @@
-const express = require('express');
-const { v4: uuid } = require('uuid');
-const store = require('../db/store');
-const { requireRole } = require('../middleware/auth');
-
-const router = express.Router();
-
-router.get('/', async (req, res) => {
-  try {
-    const rawQuotes = await store.readAll('quotations');
-    let quotes = Array.isArray(rawQuotes) ? rawQuotes : [];
-    
-    // Sort by newest first
-    quotes.sort((a, b) => (b.date || '').localeCompare(a.date || ''));
-    res.json(quotes);
-  } catch (err) {
-    res.status(500).json({ error: 'Failed to fetch quotations' });
-  }
-});
-
-router.post('/', async (req, res) => {
-  const { clientName, phone, email, date, validUntil, items, subtotal, tax, total, status } = req.body;
-  if (!clientName || !total) return res.status(400).json({ error: 'Client name and items are required' });
-  
-  const id = uuid();
-  const quote = await store.insert('quotations', {
-    id,
-    clientName,
-    phone: phone || '',
-    email: email || '',
-    date: date || new Date().toISOString().slice(0, 10),
-    validUntil: validUntil || '',
-    items: items || [], // stored as JSONB
-    subtotal: Number(subtotal) || 0,
-    tax: Number(tax) || 0,
-    total: Number(total) || 0,
-    status: status || 'Draft',
-    createdAt: new Date().toISOString(),
-    createdBy: req.session.name || 'Unknown',
+const { date, choice, str, check, number } = require('../lib/input');
+const { today } = require('../lib/practice-days');
+async function save(db, { body, params: { id } }) {
+  const prev = id ? await db.get('quotations', id) : {};
+  check(!prev.agreementId, 'This accepted quote is linked to a service', 409);
+  const b = { ...prev, ...body };
+  check(Array.isArray(b.items) && b.items.length && b.items.length <= 100, 'Add 1 to 100 services');
+  const items = b.items.map((i) => ({
+    desc: str(i.desc, 200, true),
+    qty: number(i.qty, 1, 10000, 0),
+    price: number(i.price, 0, 10000000),
+  }));
+  const subtotal = items.reduce((s, i) => s + i.qty * Math.round(i.price * 100), 0) / 100;
+  const tax = number(b.tax || 0, 0, subtotal);
+  const data = {
+    clientName: str(b.clientName, 180, true),
+    phone: str(b.phone),
+    email: str(b.email),
+    date: date(b.date) || today(),
+    validUntil: date(b.validUntil),
+    status: choice(b.status || 'Draft', ['Draft', 'Sent', 'Accepted', 'Rejected']),
+    items,
+    subtotal,
+    tax,
+    total: +(subtotal + tax).toFixed(2),
+  };
+  return id ? db.edit('quotations', id, data) : db.create('quotations', { ...data, createdBy: db.actor });
+}
+module.exports = ({ route }) => {
+  route('get', 'quotations', 'billing.manage', async (db) =>
+    (await db.all('quotations')).sort((a, b) => b.date.localeCompare(a.date)),
+  );
+  route('post', 'quotations', 'billing.manage', save);
+  route('put', 'quotations/:id', 'billing.manage', save);
+  route('delete', 'quotations/:id', 'billing.manage', async (db, r) => {
+    const q = await db.get('quotations', r.params.id);
+    check(!q.agreementId, 'This quote is linked to a service', 409);
+    return db.remove('quotations', q.id);
   });
-  res.json(quote);
-});
-
-router.put('/:id', async (req, res) => {
-  const allowed = ['clientName', 'phone', 'email', 'date', 'validUntil', 'items', 'subtotal', 'tax', 'total', 'status'];
-  const patch = {};
-  allowed.forEach((k) => { if (req.body[k] !== undefined) patch[k] = req.body[k]; });
-
-  const existing = await store.findById('quotations', req.params.id);
-  if (!existing) return res.status(404).json({ error: 'Quotation not found' });
-
-  const updated = await store.update('quotations', req.params.id, patch);
-  res.json(updated);
-});
-
-router.delete('/:id', requireRole('admin'), async (req, res) => {
-  const ok = await store.remove('quotations', req.params.id);
-  res.json({ ok });
-});
-
-module.exports = router;
+};

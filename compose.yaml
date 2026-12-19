@@ -1,0 +1,61 @@
+name: duesk
+x-app: &app
+  build: .
+  init: true
+  read_only: true
+  restart: unless-stopped
+  tmpfs: ["/tmp:rw,noexec,nosuid,size=48m"]
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  env_file: ["${DUESK_RUNTIME_FILE:?Set DUESK_RUNTIME_FILE to a private environment file outside this project}"]
+  stop_grace_period: 45s
+services:
+  web:
+    <<: *app
+    environment:
+      NODE_ENV: production
+      CLAMD_HOST: scanner
+      TRUST_ONE_PROXY: "1"
+      PUBLIC_ORIGIN: https://${DUESK_HOST:?Set the public DNS host}
+    depends_on:
+      scanner:
+        condition: service_healthy
+  worker:
+    <<: *app
+    command: ["node","scripts/worker.js"]
+    healthcheck:
+      disable: true
+    environment:
+      NODE_ENV: production
+      PUBLIC_ORIGIN: https://${DUESK_HOST}
+    depends_on:
+      web:
+        condition: service_healthy
+  scanner:
+    image: clamav/clamav:stable
+    restart: unless-stopped
+    volumes:
+      - signatures:/var/lib/clamav
+    healthcheck:
+      test: ["CMD-SHELL", "clamdscan --ping=1"]
+      start_period: 5m
+      interval: 30s
+      timeout: 10s
+      retries: 6
+  proxy:
+    image: caddy:2-alpine
+    environment:
+      DUESK_HOST: ${DUESK_HOST}
+    restart: unless-stopped
+    ports: ["80:80","443:443"]
+    volumes:
+      - ./ops/Caddyfile:/etc/caddy/Caddyfile:ro
+      - certs:/data
+      - proxy_config:/config
+    depends_on:
+      web:
+        condition: service_healthy
+volumes:
+  signatures:
+  certs:
+  proxy_config:

@@ -1,49 +1,57 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-<meta charset="UTF-8">
-<title>Login - Practice Manager</title>
-<link rel="stylesheet" href="/css/style.css">
-</head>
-<body>
-<div class="login-wrap">
-  <div class="login-card">
-    <h1>Practice Manager</h1>
-    <p class="sub">Sign in to your firm's local workspace</p>
-    <form id="loginForm">
-      <div class="form-row">
-        <label>Username</label>
-        <input type="text" id="username" autocomplete="username" required>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Sign in · Duesk by Oddlambda</title>
+    <link rel="icon" href="/icon-32.png" />
+    <link rel="stylesheet" href="/css/style.css" />
+  </head>
+  <body class="signin">
+    <section class="identity">
+      <img width="168" alt="Duesk by Oddlambda" src="/SVG/duesk-by-oddlambda-plum-bg.svg" />
+      <div class="statement">
+        <div class="micro">Practice management</div>
+        <h1>What’s due.<br /><span>Who’s on it.</span></h1>
       </div>
-      <div class="form-row">
-        <label>Password</label>
-        <input type="password" id="password" autocomplete="current-password" required>
-      </div>
-      <button class="btn" style="width:100%; justify-content:center;" type="submit">Sign In</button>
-      <div class="error-msg" id="errorMsg"></div>
-    </form>
-  </div>
-</div>
-<script>
-document.getElementById('loginForm').addEventListener('submit', async (e) => {
-  e.preventDefault();
-  const username = document.getElementById('username').value.trim();
-  const password = document.getElementById('password').value;
-  const errorMsg = document.getElementById('errorMsg');
-  errorMsg.textContent = '';
-  try {
-    const res = await fetch('/api/auth/login', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ username, password }),
-    });
-    const data = await res.json();
-    if (!res.ok) throw new Error(data.error || 'Login failed');
-    window.location.href = '/dashboard.html';
-  } catch (err) {
-    errorMsg.textContent = err.message;
-  }
-});
-</script>
-</body>
+      <img class="tabsArt" alt="" src="/SVG/duesk-tabs.svg" />
+    </section>
+    <main>
+      <form id="login">
+        <img class="mobileLogo" width="135" alt="Duesk by Oddlambda" src="/SVG/duesk-by-oddlambda-ink.svg" />
+        <h2>Welcome back</h2>
+        <p>Sign in to your firm’s workspace.</p>
+        <label
+          >Workspace<input
+            name="workspace"
+            required
+            placeholder="Your firm code"
+            autocomplete="organization"
+            autocapitalize="none"
+        /></label>
+        <label
+          >Username<input name="username" required autocomplete="username" autocapitalize="none"
+        /></label>
+        <label
+          >Password<input name="password" required type="password" autocomplete="current-password"
+        /></label>
+        <label hidden id="factor"
+          >Authenticator or recovery code<input
+            type="text"
+            name="code"
+            maxlength="48"
+            autocomplete="one-time-code"
+        /></label>
+        <button class="btn" id="submit">Sign in <span>→</span></button>
+        <div id="error" role="alert"></div>
+        <aside id="samples" hidden>
+          <b>Sample practice</b> · Resets when the server stops.<br />
+          <button type="button" data-who="riya">Riya · Partner</button
+          ><button type="button" data-who="mira">Mira · Staff</button
+          ><button type="button" data-who="aarav">Aarav · Staff</button>
+        </aside>
+      </form>
+    </main>
+    <script src="/js/login.js"></script>
+  </body>
 </html>

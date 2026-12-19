@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Month close · Duesk by Oddlambda</title>
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <link rel="icon" href="/icon-32.png" />
+    <link rel="stylesheet" href="/css/style.css" />
+    <link rel="stylesheet" href="/css/close.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside id="sidebar" class="sidebar"></aside>
+      <main class="main">
+        <div class="topbar">
+          <h1 id="pageTitle">Month close</h1>
+          <div class="actions">
+            <input type="month" id="period" aria-label="Work period" /><button id="new" class="btn" hidden>
+              + Monthly service
+            </button>
+          </div>
+        </div>
+        <div class="content">
+          <div class="sectionTitle">
+            <div>
+              <div class="micro" id="workspace"></div>
+              <h2>Client work</h2>
+            </div>
+            <span id="today" class="muted"></span>
+          </div>
+          <div class="metrics" id="metrics"></div>
+          <div id="notice" role="status"></div>
+          <div class="board">
+            <section class="panel" id="list">
+              <div class="tools">
+                <input type="search" id="search" placeholder="Search work" aria-label="Search work" /><select
+                  id="filter"
+                  aria-label="Show work"
+                >
+                  <option value="all">All services</option>
+                  <option value="missing">Missing tasks</option>
+                  <option value="open">Needs attention</option>
+                  <option value="review">Partner review</option>
+                  <option value="fees">Unbilled fees</option>
+                  <option value="done">Resolved</option>
+                </select>
+              </div>
+              <div class="job colhead">
+                <span>Client & service</span><span>Owner / target</span><span>Stage</span><span>Fee</span>
+              </div>
+              <div id="jobs"></div>
+            </section>
+            <aside class="panel focus" id="detail" tabindex="-1" aria-label="Selected service"></aside>
+          </div>
+          <div class="bottomline">
+            <span>Targets are internal. Fees exclude tax. Drafts are separate from payments.</span>
+            <div class="actions">
+              <a class="plain" id="register" hidden download>Export full month (CSV)</a>
+              <button class="plain" id="sync" hidden>Generate through this month</button>
+            </div>
+          </div>
+          <dialog id="reassign">
+            <form id="newTeam">
+              <h2>Update team</h2>
+              <p>
+                Applies to future tasks and all tasks awaiting approval. Changing the preparer sends work back
+                for preparation.
+              </p>
+              <label>Owner<select name="ownerId" required></select></label
+              ><label>Reviewer<select name="reviewerId" required></select></label>
+              <p id="teamError" class="error-msg"></p>
+              <div class="actions">
+                <button type="button" id="stop" class="plain">Cancel</button
+                ><button class="btn">Save team</button>
+              </div>
+            </form>
+          </dialog>
+          <dialog id="editor">
+            <form id="create">
+              <div class="actions">
+                <h2>Monthly service</h2>
+                <button class="plain" id="cancel" type="button">Cancel</button>
+              </div>
+              <label>Client<select name="clientId" required></select></label>
+              <label>Accepted quotation, if applicable<select name="quoteId"></select></label>
+              <label>Service name<input name="title" required placeholder="Monthly books" /></label>
+              <div class="form-grid">
+                <label>Owner<select name="ownerId" required></select></label
+                ><label>Reviewer<select name="reviewerId" required></select></label>
+              </div>
+              <div class="form-grid">
+                <label>First period<input name="start" type="month" required /></label
+                ><label>Final period, if known<input name="end" type="month" /></label>
+              </div>
+              <div class="form-grid">
+                <label
+                  >Target day<input name="day" type="number" min="1" max="31" value="20" required /></label
+                ><label
+                  >Target month<select name="offset">
+                    <option value="0">Same month</option>
+                    <option value="1">Following month</option>
+                  </select></label
+                >
+              </div>
+              <label>Document needed, if any<input name="request" placeholder="Sales register" /></label>
+              <div class="form-grid">
+                <label
+                  >Billing<select name="billing">
+                    <option value="fee">Per service</option>
+                    <option value="retainer">Included in retainer</option>
+                  </select></label
+                ><label
+                  >Monthly fee before tax<input name="fee" type="number" min=".01" step=".01" required
+                /></label>
+              </div>
+              <p id="formError" role="alert" class="error-msg"></p>
+              <button class="btn">Save and create first task</button>
+            </form>
+          </dialog>
+        </div>
+      </main>
+    </div>
+    <script src="/js/common.js"></script>
+    <script src="/js/close.js"></script>
+  </body>
+</html>

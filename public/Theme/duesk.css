@@ -1,0 +1,44 @@
+/* Duesk by Oddlambda | Light workspace, plum sidebar. Import once. */
+@font-face{font-family:"DM Sans";src:url("../Type/DM-Sans.woff2") format("woff2");font-style:normal;font-weight:100 1000;font-display:swap}
+@font-face{font-family:"DM Mono";src:url("../Type/DM-Mono.woff2") format("woff2");font-weight:400;font-display:swap}
+:root {
+  --duesk-plum: #21192B;
+  --duesk-marigold: #FFBB21;
+  --duesk-iris: #E5DFFF;
+  --duesk-paper: #FAF9F6;
+  --duesk-white: #FFFFFF;
+  --duesk-text-secondary: #40374A;
+  --duesk-text-muted: #6C6374;
+  --duesk-border: #E4E0E7;
+  --duesk-success-ink: #146349;
+  --duesk-success-bg: #E1F4EB;
+  --duesk-overdue-ink: #9C3027;
+  --duesk-overdue-bg: #FFE9E4;
+  --duesk-pending-ink: #815009;
+  --duesk-pending-bg: #FFF2CD;
+  --duesk-focus-ring: #6648A6;
+
+  --duesk-page: var(--duesk-paper);
+  --duesk-surface: var(--duesk-white);
+  --duesk-text: var(--duesk-plum);
+  --duesk-nav: var(--duesk-plum);
+  --duesk-nav-text: var(--duesk-paper);
+  --duesk-nav-selected: var(--duesk-marigold);
+  --duesk-nav-selected-text: var(--duesk-plum);
+  --duesk-selection: var(--duesk-iris);
+  --duesk-selection-text: var(--duesk-plum);
+  --duesk-action: var(--duesk-marigold);
+  --duesk-action-text: var(--duesk-plum);
+  --duesk-complete: var(--duesk-success-ink);
+  --duesk-complete-bg: var(--duesk-success-bg);
+  --duesk-overdue: var(--duesk-overdue-ink);
+  --duesk-pending: var(--duesk-pending-ink);
+  --duesk-in-progress-ink: var(--duesk-plum);
+  --duesk-in-progress-bg: var(--duesk-iris);
+
+  --duesk-font: "DM Sans", system-ui, sans-serif;
+  --duesk-mono: "DM Mono", monospace;
+  --duesk-focus-on-dark: var(--duesk-marigold);
+  --duesk-control-border: #897F91;
+  --duesk-radius: 8px;
+}

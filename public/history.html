@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Move history · Duesk by Oddlambda</title>
+    <link rel="icon" href="/icon-32.png" />
+    <link rel="stylesheet" href="/css/style.css" />
+    <link rel="stylesheet" href="/css/close.css" />
+    <link rel="stylesheet" href="/css/studio.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside id="sidebar" class="sidebar"></aside>
+      <main class="main">
+        <div class="topbar">
+          <h1 id="pageTitle">Move history</h1>
+          <div class="actions">
+            <a href="/imports.html" class="plain">Client import</a
+            ><a class="btn" download href="/history-template.csv">Example CSV</a>
+          </div>
+        </div>
+        <div class="content studio">
+          <div id="status" role="status"></div>
+          <div class="eyebrow">
+            <div class="micro">Switch to Duesk</div>
+            <h2>Bring your opening balances.</h2>
+            <p>
+              Import clients first. Use their client codes in the example format, with each invoice above its
+              payments. Enter fees before tax. Keep the original PDFs in Documents.
+            </p>
+          </div>
+          <section class="paper stack">
+            <h3>01 &nbsp; Invoices, payments & open tasks</h3>
+            <div class="line">
+              <label>History CSV · 500 rows, 1 MB<input type="file" id="csv" accept=".csv" /></label
+              ><button class="btn secondary" id="preview">Preview history</button>
+            </div>
+            <div id="result" hidden>
+              <h3 id="summary"></h3>
+              <p id="money"></p>
+              <div class="scroll">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Line</th>
+                      <th>Kind</th>
+                      <th>Reference</th>
+                      <th>Result</th>
+                    </tr>
+                  </thead>
+                  <tbody id="history"></tbody>
+                </table>
+              </div>
+              <button class="btn" id="apply">Import reviewed rows</button>
+            </div>
+          </section>
+          <section class="paper stack">
+            <h3>02 &nbsp; Original files</h3>
+            <p>
+              Choose a single client and up to 25 of their documents. Duesk skips identical files already
+              imported for that client.
+            </p>
+            <label>Client<select id="client"></select></label
+            ><label
+              >PDF, JPG, PNG, CSV or XLSX · 10 MB each<input
+                type="file"
+                id="files"
+                multiple
+                accept=".pdf,.csv,.jpg,.jpeg,.png,.xlsx" /></label
+            ><button class="btn" id="upload">Import files</button><output id="progress"></output>
+          </section>
+        </div>
+      </main>
+    </div>
+    <script src="/js/common.js"></script>
+    <script src="/js/studio.js"></script>
+    <script src="/js/history.js"></script>
+  </body>
+</html>

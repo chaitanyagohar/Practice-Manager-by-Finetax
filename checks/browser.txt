@@ -1,0 +1,4 @@
+Client upload, staff retrieval link, practice insights and reviewed history import passed
+Validated preview and duplicate blocking, import, task creation, service recovery, reassignment dialog, invoice draft link, role creation and staff-to-partner approval
+Authenticator enrollment and new login with one-time recovery passed
+21 pages and six month-close viewport checks passed

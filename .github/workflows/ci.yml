@@ -1,0 +1,38 @@
+name: Duesk checks
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  integration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    services:
+      pg:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: test-only-isolated
+        ports:
+          - 127.0.0.1:5432:5432
+        options: --health-cmd="pg_isready" --health-interval=5s --health-timeout=5s --health-retries=10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: npm audit --omit=dev --audit-level=high
+      - run: npm test
+      - name: Verify PostgreSQL with a restricted login
+        env:
+          DUESK_ADMIN_URL: postgresql://postgres:test-only-isolated@127.0.0.1:5432/postgres
+          DATABASE_URL: postgresql://ci:ci-only-temporary@127.0.0.1:5432/postgres
+          NATIVE_TEST: "1"
+        run: |
+          export DUESK_MFA_KEY="$(openssl rand -hex 32)"
+          npm run migrate
+          psql "$DUESK_ADMIN_URL" -v ON_ERROR_STOP=1 -c "CREATE ROLE ci LOGIN NOSUPERUSER NOBYPASSRLS PASSWORD 'ci-only-temporary'; GRANT duesk_app TO ci"
+          npm test
+      - run: docker build -t duesk-check .

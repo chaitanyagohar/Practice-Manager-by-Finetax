@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex,nofollow" />
+    <title>Private request · Duesk</title>
+    <link rel="icon" href="/icon-32.png" />
+    <link rel="stylesheet" href="/css/style.css" />
+    <link rel="stylesheet" href="/css/studio.css" />
+  </head>
+  <body class="portal">
+    <main>
+      <img src="/SVG/duesk-by-oddlambda-ink.svg" width="134" alt="Duesk by Oddlambda" />
+      <section>
+        <p id="firm" class="micro">Private request</p>
+        <h1 id="subject">Opening request…</h1>
+        <p id="explain" role="status"></p>
+        <form id="send" hidden>
+          <label class="drop"
+            >Choose one document<input
+              required
+              type="file"
+              id="upload"
+              accept=".pdf,.png,.jpg,.jpeg,.csv,.xlsx"
+          /></label>
+          <p>PDF, JPG, PNG, CSV or XLSX · Up to 10 MB</p>
+          <button type="submit" class="btn">Send to the firm</button>
+        </form>
+        <div id="error" role="alert"></div>
+      </section>
+      <p class="quiet">
+        Only send the requested document. The firm can store it with your client record. If you weren’t
+        expecting this request, check with the firm before sharing anything.
+      </p>
+    </main>
+    <script defer src="/js/portal.js"></script>
+  </body>
+</html>

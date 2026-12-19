@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Practice insights · Duesk by Oddlambda</title>
+    <link rel="icon" href="/icon-32.png" />
+    <link rel="stylesheet" href="/css/style.css" />
+    <link rel="stylesheet" href="/css/close.css" />
+    <link rel="stylesheet" href="/css/studio.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside id="sidebar" class="sidebar"></aside>
+      <main class="main">
+        <div class="topbar">
+          <h1 id="pageTitle">Practice insights</h1>
+          <div class="actions">
+            <input type="month" id="period" aria-label="Report month" /><button id="refresh" class="btn">
+              Refresh
+            </button>
+          </div>
+        </div>
+        <div class="content studio">
+          <div id="status" role="status"></div>
+          <div class="eyebrow">
+            <div class="micro" id="caption">Practice report</div>
+            <h2>Where the month stands</h2>
+          </div>
+          <section class="score" id="score"></section>
+          <section class="paper">
+            <div class="line">
+              <h3>Client contribution</h3>
+              <form id="assumptions" class="line">
+                <label
+                  >Hourly cost in ₹<input
+                    id="cost"
+                    type="number"
+                    min="0"
+                    max="1000000"
+                    step="0.01"
+                    required /></label
+                ><button class="btn secondary">Apply to month</button>
+              </form>
+            </div>
+            <p>
+              Billed fees before tax less logged hours at one blended cost. Overheads are excluded. A dash
+              means cost or time is missing.
+            </p>
+            <div class="scroll">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Client</th>
+                    <th>Hours</th>
+                    <th>Billed</th>
+                    <th>Outstanding</th>
+                    <th>Contribution</th>
+                  </tr>
+                </thead>
+                <tbody id="clients"></tbody>
+              </table>
+            </div>
+          </section>
+          <div class="twins">
+            <section class="paper">
+              <h3>Team workload</h3>
+              <p>Monthly services and other tasks due in this period.</p>
+              <div id="team"></div>
+            </section>
+            <section class="paper">
+              <h3>Recent activity</h3>
+              <p id="worker"></p>
+              <div id="log"></div>
+            </section>
+          </div>
+        </div>
+      </main>
+    </div>
+    <script src="/js/common.js"></script>
+    <script src="/js/studio.js"></script>
+    <script src="/js/insights.js"></script>
+  </body>
+</html>

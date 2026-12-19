@@ -1,0 +1,13 @@
+Pair,Contrast ratio
+plum / paper,16.1
+plum / white,16.95
+plum / marigold,10
+plum / iris,13.18
+text-muted / white,5.71
+text-muted / paper,5.43
+text-secondary / white,11.27
+success-ink / success-bg,6.3
+overdue-ink / overdue-bg,6.29
+pending-ink / pending-bg,6.11
+white / marigold,1.7
+focus-ring / paper,6.56

@@ -1,0 +1,4 @@
+kind,reference,clientCode,date,invoiceNumber,description,amount,taxRate,interstate,owner,dueDate
+invoice,I-100,OD-101,2026-11-01,OLD/100,November books,2500,18,no,,2026-11-21
+payment,P-001,OD-101,2026-11-08,OLD/100,,1000,,,,
+task,T-002,OD-102,2026-11-25,,Confirm opening balance,,,,aarav,2026-12-31
