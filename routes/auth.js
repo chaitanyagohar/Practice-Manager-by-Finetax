@@ -1,84 +1,62 @@
-const express = require('express');
+const { rateLimit } = require('express-rate-limit');
 const bcrypt = require('bcryptjs');
-const store = require('../db/store');
-
-const router = express.Router();
-
-router.post('/login', async (req, res) => {
-  try {
-    const { username, password } = req.body;
-    if (!username || !password) {
-      return res.status(400).json({ error: 'Username and password are required' });
-    }
-    
-    const rawUsers = await store.readAll('users');
-    const users = Array.isArray(rawUsers) ? rawUsers : [];
-    
-    const user = users.find((u) => u.username && u.username.toLowerCase() === String(username).toLowerCase());
-    
-    if (!user || !user.active) {
-      return res.status(401).json({ error: 'Invalid username or password' });
-    }
-    
-    // SAFETY CHECK: Did the database return the passwordHash correctly?
-    if (!user.passwordHash) {
-      console.error("CRITICAL DB ERROR: User found, but passwordHash is missing. Did Postgres lowercase the column name?");
-      return res.status(500).json({ error: 'Database Error: passwordHash column missing or undefined.' });
-    }
-
-    const ok = bcrypt.compareSync(password, user.passwordHash);
-    if (!ok) {
-      return res.status(401).json({ error: 'Invalid username or password' });
-    }
-    
-    req.session.userId = user.id;
-    req.session.role = user.role;
-    req.session.name = user.name;
-    req.session.customRoleId = user.customRoleId || '';
-    res.json({ id: user.id, name: user.name, role: user.role, username: user.username });
-    
-  } catch (err) {
-    // Catch ANY crash and send it to the frontend safely
-    console.error("LOGIN CRASH:", err);
-    res.status(500).json({ error: 'Server crashed: ' + err.message });
-  }
-});
-
-router.post('/logout', (req, res) => {
-  req.session.destroy(() => res.json({ ok: true }));
-});
-
-router.get('/me', async (req, res) => {
-  try {
-    if (!req.session || !req.session.userId) return res.status(401).json({ error: 'Not authenticated' });
-    const user = await store.findById('users', req.session.userId);
-    if (!user) return res.status(401).json({ error: 'Not authenticated' });
-    res.json({ id: user.id, name: user.name, role: user.role, customRoleId: user.customRoleId || '', username: user.username, email: user.email });
-  } catch (err) {
-    res.status(500).json({ error: 'Server error reading user data' });
-  }
-});
-
-router.post('/change-password', async (req, res) => {
-  try {
-    if (!req.session || !req.session.userId) return res.status(401).json({ error: 'Not authenticated' });
-    const { currentPassword, newPassword } = req.body;
-    
-    const user = await store.findById('users', req.session.userId);
-    if (!user) return res.status(401).json({ error: 'Not authenticated' });
-    
-    if (!bcrypt.compareSync(currentPassword, user.passwordHash)) {
-      return res.status(400).json({ error: 'Current password is incorrect' });
-    }
-    if (!newPassword || newPassword.length < 6) {
-      return res.status(400).json({ error: 'New password must be at least 6 characters' });
-    }
-    
-    await store.update('users', user.id, { passwordHash: bcrypt.hashSync(newPassword, 10) });
-    res.json({ ok: true });
-  } catch (err) {
-    res.status(500).json({ error: 'Server error updating password' });
-  }
-});
-
-module.exports = router;
+const { login, profile, password, cookie, settings } = require('../middleware/auth');
+const { check } = require('../lib/input');
+module.exports = ({ app, store, route, secure }) => {
+  app.post(
+    '/api/auth/login',
+    rateLimit({
+      windowMs: 15 * 60000,
+      limit: 40,
+      standardHeaders: true,
+      legacyHeaders: false,
+      message: { error: 'Too many attempts. Try later.' },
+    }),
+    async (req, res) => {
+      const { hash } = require('../middleware/auth');
+      const name = String(req.body?.username || '')
+        .trim()
+        .toLowerCase()
+        .slice(0, 60);
+      const firm = String(req.body?.workspace || '')
+        .trim()
+        .toLowerCase()
+        .slice(0, 40);
+      await store.limit(hash('login-ip:' + req.ip), 40, 900);
+      await store.limit(hash(JSON.stringify(['login', firm, name, req.ip])), 12, 900);
+      return login(store, req, res, secure);
+    },
+  );
+  route('get', 'auth/me', null, async (db) => ({
+    ...db.user,
+    workspace: db.firm,
+    firmName: (await db.get('settings', 'firm')).firmName,
+  }));
+  route('post', 'auth/close-sessions', null, async (db, { digest }) => {
+    await db.q('DELETE FROM duesk.sessions WHERE firm=$1 AND member=$2 AND token<>$3', [
+      db.firm,
+      db.actor,
+      digest,
+    ]);
+    await db.audit('sessions.revoked', db.actor);
+    return { ok: true };
+  });
+  route('post', 'auth/logout', null, async (db, r) => {
+    await db.q('DELETE FROM duesk.sessions WHERE firm=$1 AND token=$2', [db.firm, r.digest]);
+    return (res) => res.clearCookie(cookie, settings(secure)).json({ ok: true });
+  });
+  route('post', 'auth/change-password', null, async (db, { body: b, digest }) => {
+    const u = await db.get('users', db.actor);
+    check(
+      typeof b.currentPassword === 'string' && (await bcrypt.compare(b.currentPassword, u.passwordHash)),
+      'Check current password',
+    );
+    await db.edit('users', u.id, { passwordHash: await password(b.newPassword) });
+    await db.q('DELETE FROM duesk.sessions WHERE firm=$1 AND member=$2 AND token<>$3', [
+      db.firm,
+      u.id,
+      digest,
+    ]);
+    return { ok: true };
+  });
+};

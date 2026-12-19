@@ -1,0 +1,243 @@
+body {
+  font-variant-numeric: tabular-nums;
+}
+.studio {
+  max-width: 1360px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+  padding-bottom: 70px;
+}
+.studio .eyebrow h2 {
+  font-size: clamp(27px, 3vw, 44px);
+  letter-spacing: -0.048em;
+  margin: 5px 0;
+  line-height: 1.15;
+}
+.studio p,
+.portal p {
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--muted);
+  max-width: 78ch;
+  margin: 7px 0;
+}
+.studio h3 {
+  margin: 0;
+  font-size: 19px;
+  letter-spacing: -0.03em;
+}
+.studio .paper,
+.portal section {
+  border-radius: 15px;
+  padding: clamp(16px, 2vw, 27px);
+  background: white;
+  border: 1px solid var(--border);
+  min-width: 0;
+}
+.studio .line {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+}
+.studio .line > input {
+  max-width: 260px;
+}
+.studio .line > input#link {
+  flex: 1;
+  max-width: none;
+  min-width: 160px;
+}
+.studio .paper.highlight {
+  background: #fff2cd;
+  border-color: #e6c668;
+}
+.studio #status:empty {
+  display: none;
+}
+.studio #status,
+.studio output {
+  color: #145a39;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.studio .bad,
+.portal #error,
+.studio #status.bad {
+  color: var(--danger);
+}
+.studio .twins {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+  align-items: start;
+}
+.studio .request {
+  display: grid;
+  grid-template-columns: 1fr minmax(110px, 0.46fr) auto;
+  gap: 14px;
+  align-items: center;
+  padding: 19px 0;
+  border-top: 1px solid var(--border);
+  overflow-wrap: anywhere;
+}
+.studio .request:first-child {
+  margin-top: 18px;
+}
+.studio .request.chosen {
+  box-shadow: inset 4px 0 #ffbb21;
+  padding-left: 15px;
+}
+.studio .record {
+  border-top: 1px solid var(--border);
+  padding: 13px 0;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.studio .scroll,
+.studio #queue,
+.studio #log {
+  overflow: auto;
+  max-height: 388px;
+  margin: 12px 0;
+}
+.studio small {
+  display: block;
+  color: var(--muted);
+  font-size: 13px;
+  margin: 5px 0;
+}
+.studio .score {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  background: #241633;
+  border-radius: 16px;
+  overflow: hidden;
+}
+.studio .score article {
+  padding: 22px 24px;
+  color: #eee8fa;
+  border: 1px solid #ffffff15;
+  min-width: 0;
+}
+.studio .score article:nth-child(4) strong {
+  color: #ffbf31;
+}
+.studio .score strong {
+  display: block;
+  font-size: clamp(22px, 2.1vw, 34px);
+  letter-spacing: -0.04em;
+  margin: 8px 0;
+  overflow-wrap: anywhere;
+}
+.studio .score small {
+  color: #d6cde0;
+}
+.studio .stack {
+  display: grid;
+  gap: 15px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.studio input,
+.studio select {
+  max-width: 100%;
+  min-width: 0;
+}
+.studio .check {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+}
+.studio input[type='checkbox'] {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  margin: 0;
+}
+.studio progress {
+  height: 8px;
+  accent-color: #6740a1;
+  width: 100%;
+}
+.studio .stack > .btn {
+  justify-self: start;
+}
+.studio tr td {
+  font-size: 14px;
+}
+.portal {
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  background: #f6f3ed;
+  min-height: 100vh;
+  padding: clamp(30px, 8vh, 112px) 18px;
+}
+.portal main {
+  width: 520px;
+  max-width: 100%;
+}
+.portal section {
+  margin: 36px 0 20px;
+  border-top: 6px solid #ffbb21;
+}
+.portal h1 {
+  font-size: clamp(30px, 5vw, 44px);
+  letter-spacing: -0.05em;
+  line-height: 1.1;
+  overflow-wrap: anywhere;
+}
+.portal .drop {
+  display: block;
+  background: #f6f3fc;
+  border: 1px dashed #88789a;
+  padding: 22px 16px;
+  line-height: 2;
+  margin-top: 24px;
+  border-radius: 12px;
+}
+.portal input {
+  display: block;
+  max-width: 100%;
+  padding: 6px 0;
+}
+.portal button {
+  margin: 14px 0;
+  width: 100%;
+  justify-content: center;
+  min-height: 46px;
+}
+@media (max-width: 1050px) {
+  .studio .request {
+    grid-template-columns: 1fr auto;
+  }
+  .studio .request .line {
+    grid-column: 1/-1;
+    justify-content: start;
+  }
+  .studio .twins {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 650px) {
+  .studio .score {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .studio .score article {
+    padding: 15px;
+  }
+  .studio .score span {
+    font-size: 13px;
+  }
+  .studio .request {
+    grid-template-columns: 1fr;
+  }
+  .studio .line > * {
+    max-width: 100%;
+  }
+  .studio .request > .line {
+    gap: 16px;
+  }
+}

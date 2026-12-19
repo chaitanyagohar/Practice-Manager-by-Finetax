@@ -1,84 +1,58 @@
-const express = require('express');
-const { v4: uuid } = require('uuid');
-const store = require('../db/store');
-const { userHasPermission } = require('../middleware/auth');
-
-const router = express.Router();
-
-router.get('/', async (req, res) => {
-  const { clientId, taskId, staff, from, to } = req.query;
-  
-  let entries = await store.readAll('time');
-  
-  // Await the permission check since it talks to the DB
-  const hasViewAll = await userHasPermission(req.session, 'time.viewAll');
-  if (req.session.role !== 'admin' && !hasViewAll) {
-    entries = entries.filter((e) => e.staff === req.session.name);
-  }
-  
-  if (clientId) entries = entries.filter((e) => e.clientId === clientId);
-  if (taskId) entries = entries.filter((e) => e.taskId === taskId);
-  if (staff) entries = entries.filter((e) => e.staff === staff);
-  if (from) entries = entries.filter((e) => e.date >= from);
-  if (to) entries = entries.filter((e) => e.date <= to);
-  
-  entries.sort((a, b) => (b.date || '').localeCompare(a.date || ''));
-  res.json(entries);
-});
-
-router.get('/summary', async (req, res) => {
-  const hasViewAll = await userHasPermission(req.session, 'time.viewAll');
-  if (req.session.role !== 'admin' && !hasViewAll) {
-    return res.status(403).json({ error: 'Not authorized to view firm-wide time totals' });
-  }
-  
-  const entries = await store.readAll('time');
-  
-  const by = (key) => {
-    const totals = {};
-    entries.forEach((e) => {
-      const k = e[key] || '(unassigned)';
-      totals[k] = (totals[k] || 0) + Number(e.minutes || 0);
-    });
-    return totals;
+const { visible, find, search } = require('../lib/visibility');
+const { number, date, check, str } = require('../lib/input');
+async function own(db, id) {
+  const row = await db.get('time', id);
+  check(db.can('admin') || row.staffId === db.actor, 'Record unavailable', 404);
+  return row;
+}
+async function save(db, { body, params: { id } }) {
+  const old = id ? await own(db, id) : {};
+  const b = { ...old, ...body };
+  const v = await visible(db);
+  const t = b.taskId && find(v.tasks, b.taskId);
+  const clientId = b.clientId || t?.clientId || '';
+  if (clientId) check(v.clientIds.has(clientId), 'Client unavailable', 404);
+  if (t?.clientId) check(clientId === t.clientId, 'Task belongs to another client');
+  const data = {
+    clientId,
+    taskId: t?.id || '',
+    staff: old.staff || db.user.name,
+    staffId: old.staffId || db.actor,
+    date: date(b.date, true),
+    minutes: number(b.minutes, 1, 1440, 0),
+    notes: str(b.notes, 4000),
   };
-  res.json({ byClient: by('clientId'), byTask: by('taskId'), byStaff: by('staff') });
-});
-
-router.post('/', async (req, res) => {
-  const { clientId, taskId, discussionId, staff, date, minutes, notes } = req.body;
-  if (!date || !minutes || Number(minutes) <= 0) {
-    return res.status(400).json({ error: 'Date and a positive duration (minutes) are required' });
-  }
-  const entry = await store.insert('time', {
-    id: uuid(),
-    clientId: clientId || null,
-    taskId: taskId || null,
-    staff: staff || req.session.name || 'Unknown',
-    date,
-    minutes: Number(minutes),
-    notes: notes || ''
+  return id ? db.edit('time', id, data) : db.create('time', data);
+}
+module.exports = ({ route }) => {
+  route('get', 'time', null, async (db, { query: q }) =>
+    search(
+      (await db.all('time')).filter(
+        (e) =>
+          (db.can('time.viewAll') || e.staffId === db.actor) &&
+          (!q.from || e.date >= q.from) &&
+          (!q.to || e.date <= q.to),
+      ),
+      q,
+      ['staff', 'clientId', 'taskId'],
+    ).sort((a, b) => b.date.localeCompare(a.date)),
+  );
+  route('get', 'time/summary', 'time.viewAll', async (db) => {
+    const rows = await db.all('time');
+    function total(k) {
+      const out = Object.create(null);
+      for (const r of rows) {
+        const key = r[k] || '(unassigned)';
+        out[key] = (out[key] || 0) + r.minutes;
+      }
+      return out;
+    }
+    return { byClient: total('clientId'), byTask: total('taskId'), byStaff: total('staffId') };
   });
-  res.json(entry);
-});
-
-router.put('/:id', async (req, res) => {
-  const allowed = ['clientId', 'taskId', 'staff', 'date', 'minutes', 'notes'];
-  const patch = {};
-  allowed.forEach((k) => { if (req.body[k] !== undefined) patch[k] = req.body[k]; });
-  
-  if (patch.minutes !== undefined) patch.minutes = Number(patch.minutes);
-  if (patch.clientId === '') patch.clientId = null;
-  if (patch.taskId === '') patch.taskId = null;
-  
-  const updated = await store.update('time', req.params.id, patch);
-  if (!updated) return res.status(404).json({ error: 'Time entry not found' });
-  res.json(updated);
-});
-
-router.delete('/:id', async (req, res) => {
-  const ok = await store.remove('time', req.params.id);
-  res.json({ ok });
-});
-
-module.exports = router;
+  route('post', 'time', null, save);
+  route('put', 'time/:id', null, save);
+  route('delete', 'time/:id', null, async (db, { params: { id } }) => {
+    await own(db, id);
+    return db.remove('time', id);
+  });
+};

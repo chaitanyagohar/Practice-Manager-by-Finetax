@@ -1,60 +1,46 @@
-const express = require('express');
-const bcrypt = require('bcryptjs');
-const { v4: uuid } = require('uuid');
-const store = require('../db/store');
-const { requireRole } = require('../middleware/auth');
-
-const router = express.Router();
-
-router.get('/', async (req, res) => {
-  const allUsers = await store.readAll('users');
-  const users = allUsers.map((u) => ({
-    id: u.id, name: u.name, username: u.username, role: u.role, customRoleId: u.customRoleId || '', email: u.email, active: u.active,
-  }));
-  res.json(users);
-});
-
-router.post('/', requireRole('admin'), async (req, res) => {
-  const { name, username, password, role, email, customRoleId } = req.body;
-  if (!name || !username || !password) {
-    return res.status(400).json({ error: 'Name, username and password are required' });
-  }
-  const allUsers = await store.readAll('users');
-  const existing = allUsers.find((u) => u.username.toLowerCase() === username.toLowerCase());
-  if (existing) return res.status(400).json({ error: 'Username already exists' });
-  const user = await store.insert('users', {
-    id: uuid(),
-    name,
-    username,
-    passwordHash: bcrypt.hashSync(password, 10),
-    role: role === 'admin' ? 'admin' : 'staff',
-    customRoleId: customRoleId || null,
-    email: email || '',
-    active: true,
+const { profile, password } = require('../middleware/auth');
+const { str, check, choice } = require('../lib/input');
+async function member(db, id) {
+  const u = await db.get('users', id);
+  check(u.active, 'Choose an active team member');
+  return u;
+}
+async function change(db, { body: b, params: { id } }) {
+  const prev = id ? await db.get('users', id) : {};
+  const data = {
+    ...profile(prev),
+    name: str(b.name ?? prev.name, 120, true),
+    email: str(b.email ?? prev.email, 200),
+    role: choice(b.role ?? prev.role ?? 'staff', ['staff', 'admin']),
+    active: b.active ?? prev.active ?? true,
+    customRoleId: str(b.customRoleId ?? prev.customRoleId, 60),
+  };
+  delete data.id;
+  check(typeof data.active === 'boolean');
+  check(
+    id !== db.actor || (data.active && data.role === 'admin'),
+    'Keep your own administrator account active',
+  );
+  if (data.customRoleId) await db.get('roles', data.customRoleId);
+  if (!id) data.username = str(b.username, 60, true).toLowerCase();
+  if (!id || b.password) data.passwordHash = await password(b.password);
+  if (id && (!data.active || b.password))
+    await db.q('DELETE FROM duesk.sessions WHERE firm=$1 AND member=$2', [db.firm, id]);
+  return profile(id ? await db.edit('users', id, data) : await db.create('users', data));
+}
+module.exports = ({ route }) => {
+  route('get', 'users', 'admin', async (db) => (await db.all('users')).map(profile));
+  route('get', 'members', null, async (db) =>
+    (await db.all('users'))
+      .filter((u) => u.active)
+      .map(({ id, name, username, role, customRoleId }) => ({ id, name, username, role, customRoleId })),
+  );
+  route('post', 'users', 'admin', change);
+  route('put', 'users/:id', 'admin', change);
+  route('delete', 'users/:id', 'admin', async (db, r) => {
+    r.body = { active: false };
+    await change(db, r);
+    return { ok: true };
   });
-  res.json({ id: user.id, name: user.name, username: user.username, role: user.role, customRoleId: user.customRoleId });
-});
-
-router.put('/:id', requireRole('admin'), async (req, res) => {
-  const { name, role, email, active, password, customRoleId } = req.body;
-  const patch = {};
-  if (name !== undefined) patch.name = name;
-  if (role !== undefined) patch.role = role === 'admin' ? 'admin' : 'staff';
-  if (email !== undefined) patch.email = email;
-  if (active !== undefined) patch.active = active;
-  if (customRoleId !== undefined) patch.customRoleId = customRoleId || null;
-  if (password) patch.passwordHash = bcrypt.hashSync(password, 10);
-  const updated = await store.update('users', req.params.id, patch);
-  if (!updated) return res.status(404).json({ error: 'User not found' });
-  res.json({ id: updated.id, name: updated.name, username: updated.username, role: updated.role, customRoleId: updated.customRoleId, active: updated.active });
-});
-
-router.delete('/:id', requireRole('admin'), async (req, res) => {
-  if (req.params.id === req.session.userId) {
-    return res.status(400).json({ error: "You can't delete your own account" });
-  }
-  const ok = await store.remove('users', req.params.id);
-  res.json({ ok });
-});
-
-module.exports = router;
+};
+module.exports.member = member;

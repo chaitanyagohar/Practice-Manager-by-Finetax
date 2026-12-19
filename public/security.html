@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Account security · Duesk by Oddlambda</title>
+    <link rel="icon" href="/icon-32.png" />
+    <link rel="stylesheet" href="/css/style.css" />
+    <link rel="stylesheet" href="/css/close.css" />
+    <link rel="stylesheet" href="/css/studio.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside id="sidebar" class="sidebar"></aside>
+      <main class="main">
+        <div class="topbar">
+          <h1 id="pageTitle">Account security</h1>
+          <div class="actions"><a href="/close.html" class="plain">Back to month close</a></div>
+        </div>
+        <div class="content studio">
+          <div id="status" role="status"></div>
+          <div class="eyebrow">
+            <div class="micro">Two-step sign-in</div>
+            <h2 id="headline">Checking your account…</h2>
+            <p id="sub"></p>
+          </div>
+          <form class="paper stack" id="setup" hidden>
+            <label id="pw"
+              >Current password<input type="password" required autocomplete="current-password" id="password"
+            /></label>
+            <div id="scan" hidden>
+              <img width="196" id="qr" alt="Scan this code using your authenticator app" />
+              <p>Or enter this setup key in your authenticator.</p>
+              <code id="secret"></code>
+            </div>
+            <label id="verify" hidden
+              >Authenticator or recovery code<input
+                id="code"
+                maxlength="48"
+                autocomplete="one-time-code" /></label
+            ><button class="btn" id="save">Start setup</button>
+          </form>
+          <section id="backup" hidden class="paper stack">
+            <h3>Save these recovery codes privately.</h3>
+            <p>
+              Each code can replace your second step once. These codes will disappear when you leave this
+              page.
+            </p>
+            <div id="codes"></div>
+            <a href="/close.html" class="btn">I have saved my codes</a>
+          </section>
+        </div>
+      </main>
+    </div>
+    <script src="/js/common.js"></script>
+    <script src="/js/studio.js"></script>
+    <script src="/js/security.js"></script>
+  </body>
+</html>

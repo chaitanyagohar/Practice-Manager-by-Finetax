@@ -1,69 +1,46 @@
-const express = require('express');
-const { v4: uuid } = require('uuid');
-const store = require('../db/store');
-
-const router = express.Router();
-
-router.get('/', async (req, res) => {
-  const { clientId, search, staff } = req.query;
-  
-  let discussions = await store.readAll('discussions');
-  
-  if (clientId) discussions = discussions.filter((d) => d.clientId === clientId);
-  if (staff) discussions = discussions.filter((d) => d.staff === staff);
-  if (search) {
-    const s = search.toLowerCase();
-    discussions = discussions.filter((d) =>
-      [d.summary, d.notes, d.followUp].filter(Boolean).some((f) => f.toLowerCase().includes(s))
+const { visible, access, find, search } = require('../lib/visibility');
+const { date, check, str } = require('../lib/input');
+async function list(db) {
+  const v = await visible(db);
+  return (await db.all('discussions')).filter((d) => v.docs.has(d.clientId));
+}
+async function save(db, { body, params: { id } }) {
+  const old = id ? find(await list(db), id) : {};
+  if (id)
+    check(
+      db.can('clients.manage') || old.staffId === db.actor,
+      'Only the author can edit this discussion',
+      403,
     );
-  }
-  discussions.sort((a, b) => (b.date || '').localeCompare(a.date || ''));
-  res.json(discussions);
-});
-
-router.get('/:id', async (req, res) => {
-  const d = await store.findById('discussions', req.params.id);
-  if (!d) return res.status(404).json({ error: 'Discussion not found' });
-  res.json(d);
-});
-
-router.post('/', async (req, res) => {
-  const { clientId, date, summary, notes, staff, followUpDate, followUpDone } = req.body;
-  if (!clientId || !date || !summary) {
-    return res.status(400).json({ error: 'Client, date and a short summary are required' });
-  }
-  
-  const client = await store.findById('clients', clientId);
-  if (!client) return res.status(400).json({ error: 'Client not found' });
-  
-  const d = await store.insert('discussions', {
-    id: uuid(),
+  const b = { ...old, ...body },
+    clientId = old.clientId || b.clientId;
+  await access(db, clientId);
+  const data = {
     clientId,
-    date,
-    summary,
-    notes: notes || '',
-    staff: staff || req.session.name || 'Unknown',
-    followUpDate: followUpDate || null,
-    followUpDone: !!followUpDone,
+    date: date(b.date, true),
+    summary: str(b.summary, 1000, true),
+    notes: str(b.notes, 4000),
+    staffId: old.staffId || db.actor,
+    staff: old.staff || db.user.name,
+    followUpDate: date(b.followUpDate),
+    followUpDone: !!b.followUpDone,
+  };
+  return id ? db.edit('discussions', id, data) : db.create('discussions', data);
+}
+module.exports = ({ route }) => {
+  route('get', 'discussions', null, async (db, r) =>
+    search(await list(db), r.query, ['staff', 'clientId']).sort((a, b) => b.date.localeCompare(a.date)),
+  );
+  route('get', 'discussions/:id', null, async (db, r) => find(await list(db), r.params.id));
+  route('post', 'discussions', null, save);
+  route('put', 'discussions/:id', null, save);
+  route('delete', 'discussions/:id', null, async (db, { params: { id } }) => {
+    const d = find(await list(db), id);
+    check(
+      db.can('clients.manage') || d.staffId === db.actor,
+      'Only the author can remove this discussion',
+      403,
+    );
+    return db.remove('discussions', id);
   });
-  res.json(d);
-});
-
-router.put('/:id', async (req, res) => {
-  const allowed = ['date', 'summary', 'notes', 'staff', 'followUpDate', 'followUpDone'];
-  const patch = {};
-  allowed.forEach((k) => { if (req.body[k] !== undefined) patch[k] = req.body[k]; });
-  
-  if (patch.followUpDate === '') patch.followUpDate = null;
-  
-  const updated = await store.update('discussions', req.params.id, patch);
-  if (!updated) return res.status(404).json({ error: 'Discussion not found' });
-  res.json(updated);
-});
-
-router.delete('/:id', async (req, res) => {
-  const ok = await store.remove('discussions', req.params.id);
-  res.json({ ok });
-});
-
-module.exports = router;
+};

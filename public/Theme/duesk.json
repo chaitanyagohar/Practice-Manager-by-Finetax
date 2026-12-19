@@ -1,0 +1,45 @@
+{
+  "name": "Duesk by Oddlambda",
+  "palette": {
+    "plum": "#21192B",
+    "marigold": "#FFBB21",
+    "iris": "#E5DFFF",
+    "paper": "#FAF9F6",
+    "white": "#FFFFFF",
+    "text-secondary": "#40374A",
+    "text-muted": "#6C6374",
+    "border": "#E4E0E7",
+    "success-ink": "#146349",
+    "success-bg": "#E1F4EB",
+    "overdue-ink": "#9C3027",
+    "overdue-bg": "#FFE9E4",
+    "pending-ink": "#815009",
+    "pending-bg": "#FFF2CD",
+    "focus-ring": "#6648A6",
+    "control-border": "#897F91"
+  },
+  "roles": {
+    "page": "paper",
+    "surface": "white",
+    "text": "plum",
+    "nav": "plum",
+    "nav-text": "paper",
+    "nav-selected": "marigold",
+    "nav-selected-text": "plum",
+    "selection": "iris",
+    "selection-text": "plum",
+    "action": "marigold",
+    "action-text": "plum",
+    "complete": "success-ink",
+    "complete-bg": "success-bg",
+    "overdue": "overdue-ink",
+    "pending": "pending-ink",
+    "in-progress-ink": "plum",
+    "in-progress-bg": "iris",
+    "focus-on-dark": "marigold"
+  },
+  "type": {
+    "ui": "DM Sans",
+    "identifiers": "DM Mono"
+  }
+}
